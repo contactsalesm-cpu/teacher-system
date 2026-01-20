@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>نظام إدارة مدرس</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Bootstrap 5 -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      background-color: #f8f9fa;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .navbar-brand {
+      font-weight: 700;
+    }
+    .card {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    .section-title {
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .table thead th {
+      background-color: #f1f3f5;
+    }
+    .badge-status {
+      font-size: 0.8rem;
+    }
+    .nav-link.active {
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .small-label {
+      font-size: 0.85rem;
+      color: #555;
+    }
+    /* شاشة تسجيل الدخول */
+    #loginWrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0d6efd, #6610f2);
+      color: #fff;
+    }
+    #loginCard {
+      max-width: 420px;
+      width: 100%;
+      background-color: #ffffff;
+      color: #212529;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      padding: 24px 20px;
+    }
+    #loginCard h3 {
+      font-weight: 700;
+    }
+    #loginSubtitle {
+      font-size: 0.9rem;
+      color: #6c757d;
+    }
+    #appContainer.d-none {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginWrapper">
+    <div id="loginCard">
+      <div class="text-center mb-3">
+        <h3>نظام إدارة المدرس</h3>
+        <p id="loginSubtitle">يرجى إدخال اسمك واختيار المادة للمتابعة</p>
+      </div>
+      <form id="loginForm">
+        <div class="mb-3">
+          <label class="form-label">اسم المدرس</label>
+          <input type="text" id="teacherNameInput" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">المادة</label>
+          <select id="teacherSubjectInput" class="form-select" required>
+            <option value="">اختر المادة</option>
+            <option value="عربي">عربي</option>
+            <option value="رياضيات">رياضيات</option>
+            <option value="فيزياء">فيزياء</option>
+            <option value="كيمياء">كيمياء</option>
+            <option value="إنكليزية">إنكليزية</option>
+            <option value="فرنسية">فرنسية</option>
+            <option value="الدين">الدين</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">دخول</button>
+        <div class="text-center mt-3" style="font-size: 0.85rem; color: #6c757d;">
+          هذا النظام يعمل محلياً على جهازك، وكل مدرس يستخدمه بشكل مستقل.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="appContainer" class="d-none">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">نظام إدارة المدرس</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <button class="nav-link btn btn-link text-white section-link active" data-section="studentsSection">
+                الطلاب
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link btn btn-link text-white section-link" data-section="paymentsSection">
+                الدفعات
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link btn btn-link text-white section-link" data-section="attendanceSection">
+                الحضور والغياب
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link btn btn-link text-white section-link" data-section="lessonsSection">
+                الدروس
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link btn btn-link text-white section-link" data-section="gradesSection">
+                العلامات
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link btn btn-link text-white section-link" data-section="studentProfileSection">
+                ملف الطالب
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link btn btn-link text-white section-link" data-section="budgetSection">
+                الميزانية
+              </button>
+            </li>
+          </ul>
+          <div class="ms-3 text-white small text-end">
+            <div>المدرس: <span id="teacherNameDisplay">-</span></div>
+            <div>المادة: <span id="teacherSubjectDisplay">-</span></div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mb-5">
+      <!-- الطلاب -->
+      <section id="studentsSection">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="section-title">إضافة / تعديل طالب</h5>
+                <form id="studentForm">
+                  <input type="hidden" id="studentId" />
+                  <div class="mb-3">
+                    <label class="form-label">اسم الطالب</label>
+                    <input type="text" id="studentName" class="form-control" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">الصف / المرحلة</label>
+                    <input type="text" id="studentClass" class="form-control" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">ملاحظات</label>
+                    <textarea id="studentNotes" class="form-control" rows="2"></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100">حفظ الطالب</button>
+                  <button type="button" id="resetStudentForm" class="btn btn-secondary w-100 mt-2">
+                    إلغاء التعديل
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <h5 class="section-title mb-0">قائمة الطلاب</h5>
+                    <span class="badge bg-info">العدد: <span id="studentsCount">0</span></span>
+                  </div>
+                  <div class="mt-2 mt-sm-0">
+                    <input type="text" id="studentSearch" class="form-control form-control-sm" placeholder="بحث بالاسم..." />
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>الاسم</th>
+                        <th>الصف</th>
+                        <th>ملاحظات</th>
+                        <th>إجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="studentsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- الدفعات -->
+      <section id="paymentsSection" class="d-none">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="section-title">إضافة دفعة</h5>
+                <form id="paymentForm">
+                  <div class="mb-3">
+                    <label class="form-label">الطالب</label>
+                    <select id="paymentStudent" class="form-select" required></select>
+                    <div class="small-label mt-1">تأكد من إضافة الطالب أولاً من قسم الطلاب</div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">المبلغ</label>
+                    <input type="number" id="paymentAmount" class="form-control" min="0" step="0.01" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">التاريخ</label>
+                    <input type="date" id="paymentDate" class="form-control" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">نوع الدفعة</label>
+                    <select id="paymentType" class="form-select">
+                      <option value="شهري">شهري</option>
+                      <option value="حصة">حصة</option>
+                      <option value="سنة">سنة</option>
+                      <option value="أخرى">أخرى</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">ملاحظات</label>
+                    <textarea id="paymentNotes" class="form-control" rows="2"></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-success w-100">حفظ الدفعة</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <h5 class="section-title mb-0">سجل الدفعات</h5>
+                    <span class="badge bg-success">إجمالي الدخل: <span id="totalIncome">0</span></span>
+                  </div>
+                  <div class="d-flex flex-wrap gap-2 mt-2 mt-sm-0">
+                    <select id="paymentsFilterStudent" class="form-select form-select-sm">
+                      <option value="">كل الطلاب</option>
+                    </select>
+                    <input type="month" id="paymentsFilterMonth" class="form-control form-control-sm" />
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>الطالب</th>
+                        <th>المبلغ</th>
+                        <th>التاريخ</th>
+                        <th>النوع</th>
+                        <th>ملاحظات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- الحضور والغياب -->
+      <section id="attendanceSection" class="d-none">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="section-title">تسجيل الحضور (طالب واحد)</h5>
+                <form id="attendanceForm">
+                  <div class="mb-3">
+                    <label class="form-label">تاريخ اليوم</label>
+                    <input type="date" id="attendanceDate" class="form-control" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">الطالب</label>
+                    <select id="attendanceStudent" class="form-select" required></select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">الحالة</label>
+                    <select id="attendanceStatus" class="form-select" required>
+                      <option value="present">حاضر</option>
+                      <option value="absent">غائب</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100">حفظ الحضور</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                  <h5 class="section-title mb-0">سجل الحضور</h5>
+                  <div class="d-flex flex-wrap gap-2 mt-2 mt-sm-0">
+                    <input type="date" id="attendanceFilterDate" class="form-control form-control-sm" />
+                    <select id="attendanceFilterStudent" class="form-select form-select-sm">
+                      <option value="">كل الطلاب</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>التاريخ</th>
+                        <th>الطالب</th>
+                        <th>الحالة</th>
+                      </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- الدروس -->
+      <section id="lessonsSection" class="d-none">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="section-title">إضافة درس</h5>
+                <form id="lessonForm">
+                  <div class="mb-3">
+                    <label class="form-label">عنوان الدرس</label>
+                    <input type="text" id="lessonTitle" class="form-control" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">التاريخ</label>
+                    <input type="date" id="lessonDate" class="form-control" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">الوصف / الملاحظات</label>
+                    <textarea id="lessonDescription" class="form-control" rows="2"></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100">حفظ الدرس</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                  <h5 class="section-title mb-0">قائمة الدروس</h5>
+                  <input type="text" id="lessonSearch" class="form-control form-control-sm mt-2 mt-sm-0" placeholder="بحث بعنوان الدرس..." />
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>التاريخ</th>
+                        <th>العنوان</th>
+                        <th>الوصف</th>
+                      </tr>
+                    </thead>
+                    <tbody id="lessonsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- العلامات -->
+      <section id="gradesSection" class="d-none">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="section-title">إضافة علامة</h5>
+                <form id="gradeForm">
+                  <div class="mb-3">
+                    <label class="form-label">الطالب</label>
+                    <select id="gradeStudent" class="form-select" required></select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">نوع التقييم</label>
+                    <select id="gradeType" class="form-select" required>
+                      <option value="واجب">واجب</option>
+                      <option value="اختبار">اختبار</option>
+                      <option value="نشاط">نشاط</option>
+                      <option value="امتحان نهائي">امتحان نهائي</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">العلامة</label>
+                    <input type="number" id="gradeValue" class="form-control" min="0" max="100" step="0.5" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">التاريخ</label>
+                    <input type="date" id="gradeDate" class="form-control" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">ملاحظات</label>
+                    <textarea id="gradeNotes" class="form-control" rows="2"></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100">حفظ العلامة</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                  <h5 class="section-title mb-0">سجل العلامات</h5>
+                  <div class="d-flex flex-wrap gap-2 mt-2 mt-sm-0">
+                    <select id="gradesFilterStudent" class="form-select form-select-sm">
+                      <option value="">كل الطلاب</option>
+                    </select>
+                    <select id="gradesFilterType" class="form-select form-select-sm">
+                      <option value="">كل الأنواع</option>
+                      <option value="واجب">واجب</option>
+                      <option value="اختبار">اختبار</option>
+                      <option value="نشاط">نشاط</option>
+                      <option value="امتحان نهائي">امتحان نهائي</option>
+                    </select>
+                    <input type="month" id="gradesFilterMonth" class="form-control form-control-sm" />
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>الطالب</th>
+                        <th>النوع</th>
+                        <th>العلامة</th>
+                        <th>التاريخ</th>
+                        <th>ملاحظات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="gradesTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ملف الطالب -->
+      <section id="studentProfileSection" class="d-none">
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="section-title">ملف الطالب</h5>
+            <div class="row g-3 align-items-end">
+              <div class="col-md-4">
+                <label class="form-label">اختر الطالب</label>
+                <select id="profileStudentSelect" class="form-select"></select>
+              </div>
+              <div class="col-md-8">
+                <div id="profileStudentInfo" class="mt-3 mt-md-0">
+                  <div><strong>الاسم:</strong> <span id="profileName">-</span></div>
+                  <div><strong>الصف:</strong> <span id="profileClass">-</span></div>
+                  <div><strong>ملاحظات:</strong> <span id="profileNotes">-</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="card h-100">
+              <div class="card-body">
+                <h6 class="section-title">الدفعات</h6>
+                <div><strong>إجمالي المدفوع:</strong> <span id="profileTotalPaid">0</span></div>
+                <div><strong>عدد الدفعات:</strong> <span id="profilePaymentsCount">0</span></div>
+                <div><strong>آخر دفعة:</strong> <span id="profileLastPayment">-</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100">
+              <div class="card-body">
+                <h6 class="section-title">الحضور</h6>
+                <div><strong>أيام الحضور:</strong> <span id="profilePresentDays">0</span></div>
+                <div><strong>أيام الغياب:</strong> <span id="profileAbsentDays">0</span></div>
+                <div><strong>نسبة الحضور:</strong> <span id="profileAttendanceRate">0%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100">
+              <div class="card-body">
+                <h6 class="section-title">العلامات</h6>
+                <div><strong>عدد التقييمات:</strong> <span id="profileGradesCount">0</span></div>
+                <div><strong>المعدل:</strong> <span id="profileAverageGrade">0</span></div>
+                <div><strong>آخر علامة:</strong> <span id="profileLastGrade">-</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-body">
+            <h6 class="section-title">سجل العلامات للطالب</h6>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>النوع</th>
+                    <th>العلامة</th>
+                    <th>التاريخ</th>
+                    <th>ملاحظات</th>
+                  </tr>
+                </thead>
+                <tbody id="profileGradesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-body">
+            <h6 class="section-title">سجل الدفعات للطالب</h6>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>المبلغ</th>
+                    <th>النوع</th>
+                    <th>التاريخ</th>
+                    <th>ملاحظات</th>
+                  </tr>
+                </thead>
+                <tbody id="profilePaymentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-3 mb-3">
+          <div class="card-body">
+            <h6 class="section-title">سجل الحضور للطالب</h6>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>التاريخ</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="profileAttendanceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- الميزانية -->
+      <section id="budgetSection" class="d-none">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="section-title">إضافة مصروف</h5>
+                <form id="expenseForm">
+                  <div class="mb-3">
+                    <label class="form-label">الوصف</label>
+                    <input type="text" id="expenseDescription" class="form-control" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">المبلغ</label>
+                    <input type="number" id="expenseAmount" class="form-control" min="0" step="0.01" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">التاريخ</label>
+                    <input type="date" id="expenseDate" class="form-control" required />
+                  </div>
+                  <button type="submit" class="btn btn-danger w-100">حفظ المصروف</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="section-title">ملخص الميزانية</h5>
+                <div class="row mb-3">
+                  <div class="col-md-4">
+                    <div class="alert alert-success py-2">
+                      <strong>إجمالي الدخل:</strong>
+                      <span id="budgetIncome">0</span>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="alert alert-danger py-2">
+                      <strong>إجمالي المصاريف:</strong>
+                      <span id="budgetExpenses">0</span>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="alert alert-info py-2">
+                      <strong>صافي الربح:</strong>
+                      <span id="budgetNet">0</span>
+                    </div>
+                  </div>
+                </div>
+                <h6 class="mb-2">سجل المصاريف</h6>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>الوصف</th>
+                        <th>المبلغ</th>
+                        <th>التاريخ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="expensesTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Main JS -->
+  <script>
+    // مفاتيح التخزين
+    const LS_KEYS = {
+      STUDENTS: "teacher_students",
+      PAYMENTS: "teacher_payments",
+      ATTENDANCE: "teacher_attendance",
+      LESSONS: "teacher_lessons",
+      EXPENSES: "teacher_expenses",
+      GRADES: "teacher_grades",
+      TEACHER: "teacher_info",
+    };
+
+    // دوال مساعدة للتخزين
+    function loadData(key) {
+      const raw = localStorage.getItem(key);
+      try {
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveData(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substring(2, 9);
+    }
+
+    // بيانات في الذاكرة
+    let students = loadData(LS_KEYS.STUDENTS);
+    let payments = loadData(LS_KEYS.PAYMENTS);
+    let attendance = loadData(LS_KEYS.ATTENDANCE);
+    let lessons = loadData(LS_KEYS.LESSONS);
+    let expenses = loadData(LS_KEYS.EXPENSES);
+    let grades = loadData(LS_KEYS.GRADES);
+    let teacherInfo = null;
+
+    // عناصر تسجيل الدخول
+    const loginWrapper = document.getElementById("loginWrapper");
+    const appContainer = document.getElementById("appContainer");
+    const loginForm = document.getElementById("loginForm");
+    const teacherNameInput = document.getElementById("teacherNameInput");
+    const teacherSubjectInput = document.getElementById("teacherSubjectInput");
+    const teacherNameDisplay = document.getElementById("teacherNameDisplay");
+    const teacherSubjectDisplay = document.getElementById("teacherSubjectDisplay");
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = teacherNameInput.value.trim();
+      const subject = teacherSubjectInput.value;
+      if (!name || !subject) return;
+      teacherInfo = { name, subject };
+      saveData(LS_KEYS.TEACHER, teacherInfo);
+      applyTeacherInfo();
+      loginWrapper.style.display = "none";
+      appContainer.classList.remove("d-none");
+    });
+
+    function applyTeacherInfo() {
+      if (!teacherInfo) return;
+      teacherNameDisplay.textContent = teacherInfo.name;
+      teacherSubjectDisplay.textContent = teacherInfo.subject;
+    }
+
+    // محاولة استرجاع المدرس إذا موجود
+    function tryAutoLogin() {
+      const stored = localStorage.getItem(LS_KEYS.TEACHER);
+      if (stored) {
+        try {
+          teacherInfo = JSON.parse(stored);
+        } catch {
+          teacherInfo = null;
+        }
+      }
+      if (teacherInfo && teacherInfo.name && teacherInfo.subject) {
+        applyTeacherInfo();
+        loginWrapper.style.display = "none";
+        appContainer.classList.remove("d-none");
+      } else {
+        loginWrapper.style.display = "flex";
+        appContainer.classList.add("d-none");
+      }
+    }
+
+    // تبديل الأقسام
+    const sectionLinks = document.querySelectorAll(".section-link");
+    const sections = {
+      studentsSection: document.getElementById("studentsSection"),
+      paymentsSection: document.getElementById("paymentsSection"),
+      attendanceSection: document.getElementById("attendanceSection"),
+      lessonsSection: document.getElementById("lessonsSection"),
+      gradesSection: document.getElementById("gradesSection"),
+      studentProfileSection: document.getElementById("studentProfileSection"),
+      budgetSection: document.getElementById("budgetSection"),
+    };
+
+    sectionLinks.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-section");
+        Object.values(sections).forEach((sec) => sec.classList.add("d-none"));
+        sections[target].classList.remove("d-none");
+        sectionLinks.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    // ===== الطلاب =====
+    const studentForm = document.getElementById("studentForm");
+    const studentIdInput = document.getElementById("studentId");
+    const studentNameInput = document.getElementById("studentName");
+    const studentClassInput = document.getElementById("studentClass");
+    const studentNotesInput = document.getElementById("studentNotes");
+    const studentsTableBody = document.getElementById("studentsTableBody");
+    const studentsCountSpan = document.getElementById("studentsCount");
+    const resetStudentFormBtn = document.getElementById("resetStudentForm");
+    const studentSearchInput = document.getElementById("studentSearch");
+
+    function renderStudents() {
+      const searchTerm = studentSearchInput.value.trim().toLowerCase();
+      studentsTableBody.innerHTML = "";
+      const filtered = students.filter((st) =>
+        st.name.toLowerCase().includes(searchTerm)
+      );
+      filtered.forEach((st, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${st.name}</td>
+          <td>${st.class || "-"}</td>
+          <td>${st.notes || "-"}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="${st.id}">تعديل</button>
+            <button class="btn btn-sm btn-outline-info me-1" data-action="profile" data-id="${st.id}">ملف</button>
+            <button class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${st.id}">حذف</button>
+          </td>
+        `;
+        studentsTableBody.appendChild(tr);
+      });
+      studentsCountSpan.textContent = students.length.toString();
+      refreshStudentsSelects();
+      refreshPaymentsFilters();
+      refreshAttendanceFilters();
+      refreshGradesFilters();
+      refreshProfileStudentSelect();
+    }
+
+    function resetStudentForm() {
+      studentIdInput.value = "";
+      studentNameInput.value = "";
+      studentClassInput.value = "";
+      studentNotesInput.value = "";
+    }
+
+    studentForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = studentNameInput.value.trim();
+      if (!name) return;
+
+      const studentClass = studentClassInput.value.trim();
+      const notes = studentNotesInput.value.trim();
+      const existingId = studentIdInput.value;
+
+      if (existingId) {
+        students = students.map((st) =>
+          st.id === existingId ? { ...st, name, class: studentClass, notes } : st
+        );
+      } else {
+        const newStudent = {
+          id: generateId(),
+          name,
+          class: studentClass,
+          notes,
+        };
+        students.push(newStudent);
+      }
+
+      saveData(LS_KEYS.STUDENTS, students);
+      renderStudents();
+      resetStudentForm();
+    });
+
+    resetStudentFormBtn.addEventListener("click", resetStudentForm);
+
+    studentsTableBody.addEventListener("click", (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      const action = target.getAttribute("data-action");
+      const id = target.getAttribute("data-id");
+      if (!action || !id) return;
+
+      if (action === "delete") {
+        if (confirm("هل أنت متأكد من حذف هذا الطالب؟")) {
+          students = students.filter((st) => st.id !== id);
+          saveData(LS_KEYS.STUDENTS, students);
+          renderStudents();
+        }
+      } else if (action === "edit") {
+        const st = students.find((s) => s.id === id);
+        if (!st) return;
+        studentIdInput.value = st.id;
+        studentNameInput.value = st.name;
+        studentClassInput.value = st.class || "";
+        studentNotesInput.value = st.notes || "";
+      } else if (action === "profile") {
+        const st = students.find((s) => s.id === id);
+        if (!st) return;
+        document.querySelectorAll(".section-link").forEach((b) => b.classList.remove("active"));
+        Object.values(sections).forEach((sec) => sec.classList.add("d-none"));
+        sections.studentProfileSection.classList.remove("d-none");
+        document.querySelector('.section-link[data-section="studentProfileSection"]').classList.add("active");
+        profileStudentSelect.value = st.id;
+        renderStudentProfile();
+      }
+    });
+
+    studentSearchInput.addEventListener("input", renderStudents);
+
+    // تحديث قوائم الطلاب في الأقسام الأخرى
+    const paymentStudentSelect = document.getElementById("paymentStudent");
+    const attendanceStudentSelect = document.getElementById("attendanceStudent");
+    const gradeStudentSelect = document.getElementById("gradeStudent");
+    const gradesFilterStudentSelect = document.getElementById("gradesFilterStudent");
+    const profileStudentSelect = document.getElementById("profileStudentSelect");
+
+    function refreshStudentsSelects() {
+      const selects = [paymentStudentSelect, attendanceStudentSelect, gradeStudentSelect];
+      selects.forEach((sel) => {
+        sel.innerHTML = "";
+        if (!students.length) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "لا يوجد طلاب";
+          sel.appendChild(opt);
+          sel.disabled = true;
+        } else {
+          sel.disabled = false;
+          students.forEach((st) => {
+            const opt = document.createElement("option");
+            opt.value = st.id;
+            opt.textContent = st.name;
+            sel.appendChild(opt);
+          });
+        }
+      });
+    }
+
+    function refreshProfileStudentSelect() {
+      profileStudentSelect.innerHTML = "";
+      if (!students.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "لا يوجد طلاب";
+        profileStudentSelect.appendChild(opt);
+        profileStudentSelect.disabled = true;
+      } else {
+        profileStudentSelect.disabled = false;
+        students.forEach((st) => {
+          const opt = document.createElement("option");
+          opt.value = st.id;
+          opt.textContent = st.name;
+          profileStudentSelect.appendChild(opt);
+        });
+      }
+    }
+
+    // ===== الدفعات =====
+    const paymentFormEl = document.getElementById("paymentForm");
+    const paymentAmountInput = document.getElementById("paymentAmount");
+    const paymentDateInput = document.getElementById("paymentDate");
+    const paymentTypeSelect = document.getElementById("paymentType");
+    const paymentNotesInput = document.getElementById("paymentNotes");
+    const paymentsTableBody = document.getElementById("paymentsTableBody");
+    const totalIncomeSpan = document.getElementById("totalIncome");
+    const paymentsFilterStudentSelect = document.getElementById("paymentsFilterStudent");
+    const paymentsFilterMonthInput = document.getElementById("paymentsFilterMonth");
+
+    function refreshPaymentsFilters() {
+      paymentsFilterStudentSelect.innerHTML = "";
+      const optAll = document.createElement("option");
+      optAll.value = "";
+      optAll.textContent = "كل الطلاب";
+      paymentsFilterStudentSelect.appendChild(optAll);
+
+      students.forEach((st) => {
+        const opt = document.createElement("option");
+        opt.value = st.id;
+        opt.textContent = st.name;
+        paymentsFilterStudentSelect.appendChild(opt);
+      });
+    }
+
+    function renderPayments() {
+      paymentsTableBody.innerHTML = "";
+      let total = 0;
+
+      const filterStudentId = paymentsFilterStudentSelect.value;
+      const filterMonth = paymentsFilterMonthInput.value; // yyyy-mm
+
+      const filtered = payments.filter((p) => {
+        let ok = true;
+        if (filterStudentId) {
+          ok = ok && p.studentId === filterStudentId;
+        }
+        if (filterMonth) {
+          ok =
+            ok &&
+            typeof p.date === "string" &&
+            p.date.startsWith(filterMonth);
+        }
+        return ok;
+      });
+
+      filtered.forEach((p, index) => {
+        total += Number(p.amount) || 0;
+        const student = students.find((s) => s.id === p.studentId);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${student ? student.name : "غير معروف"}</td>
+          <td>${p.amount}</td>
+          <td>${p.date}</td>
+          <td>${p.type || "-"}</td>
+          <td>${p.notes || "-"}</td>
+        `;
+        paymentsTableBody.appendChild(tr);
+      });
+      totalIncomeSpan.textContent = total.toFixed(2);
+      updateBudgetSummary();
+    }
+
+    paymentFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!students.length) {
+        alert("يجب إضافة طلاب أولاً.");
+        return;
+      }
+      const studentId = paymentStudentSelect.value;
+      const amount = paymentAmountInput.value;
+      const date = paymentDateInput.value;
+      const type = paymentTypeSelect.value;
+      const notes = paymentNotesInput.value.trim();
+      if (!studentId || !amount || !date) return;
+
+      const newPayment = {
+        id: generateId(),
+        studentId,
+        amount: Number(amount),
+        date,
+        type,
+        notes,
+      };
+      payments.push(newPayment);
+      saveData(LS_KEYS.PAYMENTS, payments);
+      renderPayments();
+      paymentAmountInput.value = "";
+      paymentNotesInput.value = "";
+    });
+
+    paymentsFilterStudentSelect.addEventListener("change", renderPayments);
+    paymentsFilterMonthInput.addEventListener("change", renderPayments);
+
+    // ===== الحضور =====
+    const attendanceFormEl = document.getElementById("attendanceForm");
+    const attendanceDateInput = document.getElementById("attendanceDate");
+    const attendanceStatusSelect = document.getElementById("attendanceStatus");
+    const attendanceTableBody = document.getElementById("attendanceTableBody");
+    const attendanceFilterDateInput = document.getElementById("attendanceFilterDate");
+    const attendanceFilterStudentSelect = document.getElementById("attendanceFilterStudent");
+
+    function refreshAttendanceFilters() {
+      attendanceFilterStudentSelect.innerHTML = "";
+      const optAll = document.createElement("option");
+      optAll.value = "";
+      optAll.textContent = "كل الطلاب";
+      attendanceFilterStudentSelect.appendChild(optAll);
+
+      students.forEach((st) => {
+        const opt = document.createElement("option");
+        opt.value = st.id;
+        opt.textContent = st.name;
+        attendanceFilterStudentSelect.appendChild(opt);
+      });
+    }
+
+    function renderAttendance() {
+      attendanceTableBody.innerHTML = "";
+      const filterDate = attendanceFilterDateInput.value;
+      const filterStudentId = attendanceFilterStudentSelect.value;
+
+      const filtered = attendance.filter((a) => {
+        let ok = true;
+        if (filterDate) {
+          ok = ok && a.date === filterDate;
+        }
+        if (filterStudentId) {
+          ok = ok && a.studentId === filterStudentId;
+        }
+        return ok;
+      });
+
+      filtered.forEach((a, index) => {
+        const student = students.find((s) => s.id === a.studentId);
+        const tr = document.createElement("tr");
+        const statusLabel = a.status === "present" ? "حاضر" : "غائب";
+        const statusClass = a.status === "present" ? "bg-success" : "bg-danger";
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${a.date}</td>
+          <td>${student ? student.name : "غير معروف"}</td>
+          <td><span class="badge ${statusClass} badge-status">${statusLabel}</span></td>
+        `;
+        attendanceTableBody.appendChild(tr);
+      });
+    }
+
+    attendanceFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!students.length) {
+        alert("يجب إضافة طلاب أولاً.");
+        return;
+      }
+      const date = attendanceDateInput.value;
+      const studentId = attendanceStudentSelect.value;
+      const status = attendanceStatusSelect.value;
+      if (!date || !studentId || !status) return;
+
+      const newAttendance = {
+        id: generateId(),
+        date,
+        studentId,
+        status,
+      };
+      attendance.push(newAttendance);
+      saveData(LS_KEYS.ATTENDANCE, attendance);
+      renderAttendance();
+    });
+
+    attendanceFilterDateInput.addEventListener("change", renderAttendance);
+    attendanceFilterStudentSelect.addEventListener("change", renderAttendance);
+
+    // ===== الدروس =====
+    const lessonFormEl = document.getElementById("lessonForm");
+    const lessonTitleInput = document.getElementById("lessonTitle");
+    const lessonDateInput = document.getElementById("lessonDate");
+    const lessonDescriptionInput = document.getElementById("lessonDescription");
+    const lessonsTableBody = document.getElementById("lessonsTableBody");
+    const lessonSearchInput = document.getElementById("lessonSearch");
+
+    function renderLessons() {
+      const searchTerm = lessonSearchInput.value.trim().toLowerCase();
+      lessonsTableBody.innerHTML = "";
+      const filtered = lessons.filter((l) =>
+        l.title.toLowerCase().includes(searchTerm)
+      );
+      filtered.forEach((l, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${l.date}</td>
+          <td>${l.title}</td>
+          <td>${l.description || "-"}</td>
+        `;
+        lessonsTableBody.appendChild(tr);
+      });
+    }
+
+    lessonFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = lessonTitleInput.value.trim();
+      const date = lessonDateInput.value;
+      const description = lessonDescriptionInput.value.trim();
+      if (!title || !date) return;
+
+      const newLesson = {
+        id: generateId(),
+        title,
+        date,
+        description,
+      };
+      lessons.push(newLesson);
+      saveData(LS_KEYS.LESSONS, lessons);
+      renderLessons();
+      lessonTitleInput.value = "";
+      lessonDescriptionInput.value = "";
+    });
+
+    lessonSearchInput.addEventListener("input", renderLessons);
+
+    // ===== العلامات =====
+    const gradeFormEl = document.getElementById("gradeForm");
+    const gradeTypeSelect = document.getElementById("gradeType");
+    const gradeValueInput = document.getElementById("gradeValue");
+    const gradeDateInput = document.getElementById("gradeDate");
+    const gradeNotesInput = document.getElementById("gradeNotes");
+    const gradesTableBody = document.getElementById("gradesTableBody");
+    const gradesFilterTypeSelect = document.getElementById("gradesFilterType");
+    const gradesFilterMonthInput = document.getElementById("gradesFilterMonth");
+
+    function refreshGradesFilters() {
+      gradesFilterStudentSelect.innerHTML = "";
+      const optAll = document.createElement("option");
+      optAll.value = "";
+      optAll.textContent = "كل الطلاب";
+      gradesFilterStudentSelect.appendChild(optAll);
+
+      students.forEach((st) => {
+        const opt = document.createElement("option");
+        opt.value = st.id;
+        opt.textContent = st.name;
+        gradesFilterStudentSelect.appendChild(opt);
+      });
+    }
+
+    function renderGrades() {
+      gradesTableBody.innerHTML = "";
+      const filterStudentId = gradesFilterStudentSelect.value;
+      const filterType = gradesFilterTypeSelect.value;
+      const filterMonth = gradesFilterMonthInput.value;
+
+      const filtered = grades.filter((g) => {
+        let ok = true;
+        if (filterStudentId) ok = ok && g.studentId === filterStudentId;
+        if (filterType) ok = ok && g.type === filterType;
+        if (filterMonth) ok = ok && typeof g.date === "string" && g.date.startsWith(filterMonth);
+        if (teacherInfo && teacherInfo.subject) ok = ok && g.subject === teacherInfo.subject;
+        return ok;
+      });
+
+      filtered.forEach((g, index) => {
+        const student = students.find((s) => s.id === g.studentId);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${student ? student.name : "غير معروف"}</td>
+          <td>${g.type}</td>
+          <td>${g.value}</td>
+          <td>${g.date}</td>
+          <td>${g.notes || "-"}</td>
+        `;
+        gradesTableBody.appendChild(tr);
+      });
+    }
+
+    gradeFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!students.length) {
+        alert("يجب إضافة طلاب أولاً.");
+        return;
+      }
+      if (!teacherInfo || !teacherInfo.subject) {
+        alert("يجب تسجيل الدخول وتحديد المادة أولاً.");
+        return;
+      }
+      const studentId = gradeStudentSelect.value;
+      const type = gradeTypeSelect.value;
+      const value = gradeValueInput.value;
+      const date = gradeDateInput.value;
+      const notes = gradeNotesInput.value.trim();
+      if (!studentId || !type || !value || !date) return;
+
+      const newGrade = {
+        id: generateId(),
+        studentId,
+        type,
+        value: Number(value),
+        date,
+        notes,
+        subject: teacherInfo.subject,
+      };
+      grades.push(newGrade);
+      saveData(LS_KEYS.GRADES, grades);
+      renderGrades();
+      gradeValueInput.value = "";
+      gradeNotesInput.value = "";
+    });
+
+    gradesFilterStudentSelect.addEventListener("change", renderGrades);
+    gradesFilterTypeSelect.addEventListener("change", renderGrades);
+    gradesFilterMonthInput.addEventListener("change", renderGrades);
+
+    // ===== ملف الطالب =====
+    const profileNameSpan = document.getElementById("profileName");
+    const profileClassSpan = document.getElementById("profileClass");
+    const profileNotesSpan = document.getElementById("profileNotes");
+    const profileTotalPaidSpan = document.getElementById("profileTotalPaid");
+    const profilePaymentsCountSpan = document.getElementById("profilePaymentsCount");
+    const profileLastPaymentSpan = document.getElementById("profileLastPayment");
+    const profilePresentDaysSpan = document.getElementById("profilePresentDays");
+    const profileAbsentDaysSpan = document.getElementById("profileAbsentDays");
+    const profileAttendanceRateSpan = document.getElementById("profileAttendanceRate");
+    const profileGradesCountSpan = document.getElementById("profileGradesCount");
+    const profileAverageGradeSpan = document.getElementById("profileAverageGrade");
+    const profileLastGradeSpan = document.getElementById("profileLastGrade");
+    const profileGradesTableBody = document.getElementById("profileGradesTableBody");
+    const profilePaymentsTableBody = document.getElementById("profilePaymentsTableBody");
+    const profileAttendanceTableBody = document.getElementById("profileAttendanceTableBody");
+
+    profileStudentSelect.addEventListener("change", renderStudentProfile);
+
+    function renderStudentProfile() {
+      const studentId = profileStudentSelect.value;
+      const st = students.find((s) => s.id === studentId);
+      if (!st) {
+        profileNameSpan.textContent = "-";
+        profileClassSpan.textContent = "-";
+        profileNotesSpan.textContent = "-";
+        profileTotalPaidSpan.textContent = "0";
+        profilePaymentsCountSpan.textContent = "0";
+        profileLastPaymentSpan.textContent = "-";
+        profilePresentDaysSpan.textContent = "0";
+        profileAbsentDaysSpan.textContent = "0";
+        profileAttendanceRateSpan.textContent = "0%";
+        profileGradesCountSpan.textContent = "0";
+        profileAverageGradeSpan.textContent = "0";
+        profileLastGradeSpan.textContent = "-";
+        profileGradesTableBody.innerHTML = "";
+        profilePaymentsTableBody.innerHTML = "";
+        profileAttendanceTableBody.innerHTML = "";
+        return;
+      }
+
+      profileNameSpan.textContent = st.name;
+      profileClassSpan.textContent = st.class || "-";
+      profileNotesSpan.textContent = st.notes || "-";
+
+      // دفعات الطالب
+      const studentPayments = payments.filter((p) => p.studentId === studentId);
+      let totalPaid = 0;
+      profilePaymentsTableBody.innerHTML = "";
+      studentPayments.forEach((p, index) => {
+        totalPaid += Number(p.amount) || 0;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${p.amount}</td>
+          <td>${p.type || "-"}</td>
+          <td>${p.date}</td>
+          <td>${p.notes || "-"}</td>
+        `;
+        profilePaymentsTableBody.appendChild(tr);
+      });
+      profileTotalPaidSpan.textContent = totalPaid.toFixed(2);
+      profilePaymentsCountSpan.textContent = studentPayments.length.toString();
+      if (studentPayments.length > 0) {
+        const lastPayment = studentPayments[studentPayments.length - 1];
+        profileLastPaymentSpan.textContent = `${lastPayment.amount} في ${lastPayment.date}`;
+      } else {
+        profileLastPaymentSpan.textContent = "-";
+      }
+
+      // حضور الطالب
+      const studentAttendance = attendance.filter((a) => a.studentId === studentId);
+      let presentCount = 0;
+      let absentCount = 0;
+      profileAttendanceTableBody.innerHTML = "";
+      studentAttendance.forEach((a, index) => {
+        if (a.status === "present") presentCount++;
+        else if (a.status === "absent") absentCount++;
+        const statusLabel = a.status === "present" ? "حاضر" : "غائب";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${a.date}</td>
+          <td>${statusLabel}</td>
+        `;
+        profileAttendanceTableBody.appendChild(tr);
+      });
+      profilePresentDaysSpan.textContent = presentCount.toString();
+      profileAbsentDaysSpan.textContent = absentCount.toString();
+      const totalDays = presentCount + absentCount;
+      const rate = totalDays > 0 ? (presentCount / totalDays) * 100 : 0;
+      profileAttendanceRateSpan.textContent = rate.toFixed(1) + "%";
+
+      // علامات الطالب (في مادة المدرس فقط)
+      let studentGrades = grades.filter((g) => g.studentId === studentId);
+      if (teacherInfo && teacherInfo.subject) {
+        studentGrades = studentGrades.filter((g) => g.subject === teacherInfo.subject);
+      }
+      profileGradesTableBody.innerHTML = "";
+      let sumGrades = 0;
+      studentGrades.forEach((g, index) => {
+        sumGrades += Number(g.value) || 0;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${g.type}</td>
+          <td>${g.value}</td>
+          <td>${g.date}</td>
+          <td>${g.notes || "-"}</td>
+        `;
+        profileGradesTableBody.appendChild(tr);
+      });
+      profileGradesCountSpan.textContent = studentGrades.length.toString();
+      const avg = studentGrades.length > 0 ? sumGrades / studentGrades.length : 0;
+      profileAverageGradeSpan.textContent = avg.toFixed(2);
+      if (studentGrades.length > 0) {
+        const lastGrade = studentGrades[studentGrades.length - 1];
+        profileLastGradeSpan.textContent = `${lastGrade.value} (${lastGrade.type}) في ${lastGrade.date}`;
+      } else {
+        profileLastGradeSpan.textContent = "-";
+      }
+    }
+
+    // ===== الميزانية =====
+    const expenseFormEl = document.getElementById("expenseForm");
+    const expenseDescriptionInput = document.getElementById("expenseDescription");
+    const expenseAmountInput = document.getElementById("expenseAmount");
+    const expenseDateInput = document.getElementById("expenseDate");
+    const expensesTableBody = document.getElementById("expensesTableBody");
+    const budgetIncomeSpan = document.getElementById("budgetIncome");
+    const budgetExpensesSpan = document.getElementById("budgetExpenses");
+    const budgetNetSpan = document.getElementById("budgetNet");
+
+    function renderExpenses() {
+      expensesTableBody.innerHTML = "";
+      expenses.forEach((ex, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${ex.description}</td>
+          <td>${ex.amount}</td>
+          <td>${ex.date}</td>
+        `;
+        expensesTableBody.appendChild(tr);
+      });
+      updateBudgetSummary();
+    }
+
+    function updateBudgetSummary() {
+      const totalIncome = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      const totalExpenses = expenses.reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+      const net = totalIncome - totalExpenses;
+      budgetIncomeSpan.textContent = totalIncome.toFixed(2);
+      budgetExpensesSpan.textContent = totalExpenses.toFixed(2);
+      budgetNetSpan.textContent = net.toFixed(2);
+    }
+
+    expenseFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const description = expenseDescriptionInput.value.trim();
+      const amount = expenseAmountInput.value;
+      const date = expenseDateInput.value;
+      if (!description || !amount || !date) return;
+
+      const newExpense = {
+        id: generateId(),
+        description,
+        amount: Number(amount),
+        date,
+      };
+      expenses.push(newExpense);
+      saveData(LS_KEYS.EXPENSES, expenses);
+      renderExpenses();
+      expenseDescriptionInput.value = "";
+      expenseAmountInput.value = "";
+    });
+
+    // ===== تهيئة أولية =====
+    function initDefaults() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (paymentDateInput) paymentDateInput.value = today;
+      if (attendanceDateInput) attendanceDateInput.value = today;
+      if (lessonDateInput) lessonDateInput.value = today;
+      if (expenseDateInput) expenseDateInput.value = today;
+      if (gradeDateInput) gradeDateInput.value = today;
+    }
+
+    function init() {
+      tryAutoLogin();
+      renderStudents();
+      renderPayments();
+      renderAttendance();
+      renderLessons();
+      renderGrades();
+      renderExpenses();
+      initDefaults();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
